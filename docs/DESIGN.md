@@ -276,7 +276,7 @@ Measured on a Pi 3 with Raspberry Pi OS Lite 64-bit (Trixie, mpv 0.40, Mesa 26).
 - `mpvHwdec` defaults to `v4l2m2m,v4l2m2m-copy`, so the copy path is the fallback.
 - `--hwdec=drm` doesn't work on the Pi 3. It falls back to software decoding at about 350% CPU.
 - In overlay mode, mpv's video equalizer (`brightness`, `contrast`) and GL filters don't apply to the video. Dimming has to be an overlay.
-- 1080p30 H.264 is the cap; 1080p60 is too much.
+- 1080p30 H.264 is the cap; 1080p60 is too much. Measured again on 2026-12-06 on proper power (1.2 GHz ARM, 400 MHz core, `throttled=0x0`), trymacs on Twitch, 60 s each: 720p60 dropped 0 frames (mpv 21% CPU); 1080p60 dropped 2874 of ~3600 frames (≈12 fps shown, mpv 22% CPU, no decoder drops). The CPU is idle either way; the hardware decoder is the limit, about 5× short, so GPU overclocking can't close it.
 - **No 90° rotation in overlay mode.** `video-rotate=90` makes every frame fail (`drmprime-overlay: Failed to create framebuffer on layer 0: Invalid argument`), and the picture breaks. The vc4 planes only flip (0°/180°). Rotating would need the copy path (GL) or re-encoding.
 
 ### 4.2 OSD texture limit
@@ -305,7 +305,7 @@ Measured on a Pi 3 with Raspberry Pi OS Lite 64-bit (Trixie, mpv 0.40, Mesa 26).
 
 ### 4.4 Power
 
-The Pi 3 throttles from 1200 to 600 MHz on undervoltage (`vcgencmd get_throttled` reports `0x50005`). That roughly halves everything CPU-bound, yt-dlp especially, and writing to the SD card on low voltage corrupts it. Use the official 5.1 V / 2.5 A supply. On 2026-10-24 the Pi also rebooted by itself (nobody unplugged it) while copying files over Wi-Fi, still on the 18 W brick.
+The Pi 3 throttles from 1200 to 600 MHz on undervoltage (`vcgencmd get_throttled` reports `0x50005`). That roughly halves everything CPU-bound, yt-dlp especially, and writing to the SD card on low voltage corrupts it. Use the official 5.1 V / 2.5 A supply. On 2026-10-24 the Pi also rebooted by itself (nobody unplugged it) while copying files over Wi-Fi, still on the 18 W brick. On 2026-12-06 the user swapped the cable: after 11 minutes of 720p60 Twitch it stayed at `throttled=0x0`, 1.2 GHz ARM, 400 MHz core, 63–66 °C. The cable was the problem, not the brick.
 
 ### 4.5 Audio
 
