@@ -90,7 +90,7 @@ Node 22 (ESM), with `express`, `yt-cast-receiver`, `qrcode` and `chess.js` as th
 | `cast.js`, `castPlayer.js` | YouTube cast receiver and its `Player` subclass. |
 | `receiverStore.js` | The receiver's data store (replaces node-persist). |
 | `ytdl.js` | yt-dlp worker that stays running: YouTube link to direct stream URLs. |
-| `streamlink.js` | Runs streamlink for Twitch and returns the local HTTP URL. |
+| `streamlink.js` | Runs streamlink for Twitch (the `bin/twitch.py` worker, or the command line as a fallback) and returns the local HTTP URL. |
 | `sources.js`, `metadata.js` | Link classification; quick title/channel/thumbnail lookup (YouTube oEmbed, Twitch from the URL). |
 | `controls.js` | Play/pause/seek/volume for the web app and the TV remote. |
 | `shared/i18n.js` | Every TV and web app text in English and German; `translator(lang)` gives `tr(key, vars)` and the date locale. Served to the web app as `/shared/i18n.js`. |
@@ -192,7 +192,7 @@ Node 22 (ESM), with `express`, `yt-cast-receiver`, `qrcode` and `chess.js` as th
 
 ### Twitch
 
-streamlink with `--player-external-http` on `127.0.0.1`; Pi-Cast waits for its URL line and hands that URL to mpv. streamlink 6+ always filters Twitch's ad segments (the old `--twitch-disable-ads` flag is gone). The quality defaults to `720p60` and is a setting; 1080p60 is too much for the Pi.
+A long-running worker, `bin/twitch.py`, keeps streamlink and its Twitch plugin loaded and serves each stream on a random `127.0.0.1` port; Pi-Cast hands that URL to mpv. It opens the stream as soon as it has the playlist, so the first segments download while mpv starts. Before it, Pi-Cast ran streamlink's command line (`--player-external-http`) per stream, which took 5–6 s of the ~7 s to first frame on the Pi (measured 2026-12-06 at 1.2 GHz); on a PC the command line takes 7.4 s, the import alone 2.6 s, and the worker's warm open 0.9–2.8 s (Twitch's API). If the worker isn't running, the command line is still used. streamlink 6+ always filters Twitch's ad segments (the old `--twitch-disable-ads` flag is gone). The quality defaults to `720p60` and is a setting; 1080p60 is too much for the Pi.
 
 ### TV renderer
 
@@ -338,7 +338,7 @@ Measured on 2026-10-25 during a 720p60 Twitch stream, with the Pi throttled (600
 - **Instagram:** fetching the next Reel's video ahead (key to first frame is now a fresh HTTP open). A QR code on the TV that opens the web app's `#instagram` when nobody is logged in. Feed posts and Stories besides Reels.
 
 - **Twitch chat (dropped on 2026-10-25).** Anonymous read-only chat over `wss://irc-ws.chat.twitch.tv` (`NICK justinfan<number>`, `CAP REQ :twitch.tv/tags` for names and colours) works with no account. Designs: A, a glass column over the video (cost: §4.6, far too much); B, the video moved to the top left with the chat beside it and the channel under it, chosen by the user, as overlay-add bitmaps: still 1–4% of frames dropped at 720p60. The code is on the local branch `experiment/twitch-chat` (`src/twitchChat.js`, `src/tv/bitmaps.js`, `bin/bitmap.py`, design B layout in `screens.js`). Try again after the power supply is fixed. Note: Sora has no ▲▼◀▶; Pillow can't fall back to another font, so the bitmap draws the arrow as a shape.
-- **The living-room lamp.** The user's smart bulb (label "SAMSON 3000k OP3731", no packaging, nothing found online) isn't on the Wi-Fi (no Tuya broadcasts on 6666/6667/7000, no WiZ reply on 38899, no setup network). The user thinks it may still be looking for an old Wi-Fi network. A Bluetooth scan from the Pi found "MELK-OA10   43" (`BE:69:08:34:5F:01`, a common ELK-BLEDOM-type controller), which vanished when the lamp was switched off but didn't come back when it was on again; gatttool couldn't connect. A second watch saw neither it nor "Sunset lights" (`FF:10:10:A3:63:90`, a neighbour's?) change with the lamp. Next: reset the bulb (off/on about 5 times until it blinks) and look for its setup network or a new BLE name. Bluetooth on the Pi is soft-blocked by default (`/sys/class/rfkill/rfkill0/soft`); scanning shares the radio with Wi-Fi, so only while nothing plays. Stop `hcitool lescan` with SIGINT (`timeout -s INT`), or the next scan fails.
+- **The living-room lamp: not a smart bulb (settled 2026-12-06).** The bulb ("SAMSUN", 220–240 V, 3000K, OP3731) is a plain single-colour LED bulb: no app was ever used, rapid on/off does nothing, and it shows up neither on the Wi-Fi (LAN sweep plus WiZ/Yeelight/MagicHome/Tuya/SSDP probes from the PC) nor on Bluetooth (PC scans with the lamp off vs. on: only Apple devices changed). The earlier "MELK-OA10" BLE controller wasn't the lamp. For lamp control, a bulb with a local API (WiZ: UDP JSON on port 38899; Shelly) would work from the Pi without a cloud.
 
 ### Ideas for later (from the user, not designed yet)
 

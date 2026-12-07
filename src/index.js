@@ -363,6 +363,7 @@ function startWorkers() {
   workersStarted = true;
   ytdl.start();
   instagram.start();
+  streamlink.start();
 }
 playback.once('backdrop', startWorkers);
 setTimeout(startWorkers, 30000).unref();
@@ -381,6 +382,7 @@ async function shutdown() {
   ytdl.stop();
   instagram.stop();
   await streamlink.close();
+  streamlink.stop();
   await cast.stop();
   await mpv.shutdown();
   process.exit(0);
