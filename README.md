@@ -56,7 +56,7 @@ Pi-Cast picks them up the next time it starts or the accent changes, while "Anim
 1. Open **http://picast.local:8080** in Safari, or scan the QR code on the TV's home screen with the camera.
 2. Tap **Share → Add to Home Screen**.
 
-You get the remote (play/pause, ±10 s, volume, "Play a link", Recent) and all settings (accent color, animations, sounds, language (English/German), device name, Twitch quality, SponsorBlock, clock, the weather's place for the home screen, TV remote options, including sleeping while the TV is off).
+You get the remote (play/pause, ±10 s, volume, "Play a link", Recent) and all settings (accent color, animations, sounds, language (English/German), device name, Twitch quality, SponsorBlock, clock, the weather's place for the home screen, the colour-key favourites, radio stations, TV remote options, including sleeping while the TV is off).
 
 ### Instagram
 
@@ -99,11 +99,13 @@ TV remote keys:
 | Key | Home screen | Settings panel | During playback | Instagram Reels |
 |---|---|---|---|---|
 | OK | open settings | change value | play / pause | like / unlike |
-| ◀ ▶ | | change value | −10 s / +10 s (shows the timeline) | −5 s / +5 s |
-| ▲ ▼ | ▲ opens Instagram Reels, ▼ opens game night | move between rows | ▲ shows the timeline for a few seconds | previous / next Reel |
+| ◀ ▶ | ◀ opens radio | change value | −10 s / +10 s (shows the timeline) | −5 s / +5 s |
+| ▲ ▼ | ▲ opens Instagram Reels, ▼ opens game night | move between rows | ▲ shows the timeline for a few seconds, ▼ the YouTube comments | previous / next Reel |
 | Back | | close | stop | back to home (AirPlay: end it) |
 | Play, Pause, Stop, ⏪ ⏩ | | | what they say | what they say |
 | Red, green, yellow, blue | play that key's favourite | play that key's favourite | switch to that key's favourite | switch to that key's favourite |
+
+In the radio, the arrows pick a station and OK plays it; while one plays, ◀ ▶ switch stations, ▲ ▼ change the volume and Back stops.
 
 On game night the remote does the host's lobby jobs: ◀ ▶ pick a game, OK start it (and play again after a round), Back leaves (during a game, press it twice to end the game). The moves themselves are made on the phones.
 
@@ -132,7 +134,7 @@ Settings from the web app are stored in `data/settings.json`. Lower-level option
 
 ## Troubleshooting
 
-- **Power supply:** use the official Raspberry Pi 5.1 V / 2.5 A supply. Weaker ones cause undervoltage, which halves the CPU speed (slow video starts) and corrupts SD card writes. `vcgencmd get_throttled` should print `throttled=0x0`; anything else means the Pi has been short on power since boot.
+- **Power supply:** use the official Raspberry Pi 5.1 V / 2.5 A supply, or a strong USB supply with a good, short cable (a thin cable alone can cause it). Undervoltage halves the CPU speed (slow video starts) and corrupts SD card writes. `vcgencmd get_throttled` should print `throttled=0x0`; anything else means the Pi has been short on power since boot.
 - **Installer stops with "undervoltage":** see above. `PICAST_IGNORE_POWER=1 ./deploy/install.sh` skips the check.
 - **Videos take a while to start:** a YouTube video takes about 5–10 s on a Pi 3, and longer on low power. After YouTube updates its player (every few days), the first video takes about 30 s once.
 - **Pi doesn't boot, green LED blinks 7 times:** the kernel on the SD card is damaged. The installer checks this before you reboot. If it happens anyway, the SD card is usually faulty.
