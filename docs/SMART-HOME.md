@@ -118,7 +118,7 @@ Both flatmates have iPhones, so pi-cast shows up in Apple Home as a **HomeKit br
 - **Maybe pi-cast itself as a TV accessory** (HomeKit's television service, with inputs such as YouTube, radio stations, game night): Homebridge TV plugins show up in the iPhone's remote in Control Center. Check whether that works without an Apple TV.
 - **Pairing:** the setup code as a QR code on the TV (the lights screen or the settings panel) and in the web app; scanned with the Home app. Pairings are stored in `data/`. HomeKit is found over mDNS (Bonjour) on the LAN.
 - **The flatmate:** invited to the Home in the Home app.
-- **A home hub** (HomePod or Apple TV): without one, control works only at home on the Wi-Fi, and Apple Home automations ("when the last person leaves", times, sensors) and remote access are missing, so presence and rules stay in pi-cast (§3, §4). With a hub, Apple Home could take over presence (location-based, for both people). Whether a hub is needed for inviting the flatmate and for adaptive lighting: check. **Open: does the flat have a HomePod or Apple TV?**
+- **A home hub** (HomePod or Apple TV): without one, control works only at home on the Wi-Fi, and Apple Home automations ("when the last person leaves", times, sensors) and remote access are missing, so presence and rules stay in pi-cast (§3, §4). With a hub, Apple Home could take over presence (location-based, for both people). Whether a hub is needed for inviting the flatmate and for adaptive lighting: check. **The flat has no HomePod or Apple TV (2026-12-08)**, so pi-cast is the hub: rules and presence stay in pi-cast, and remote access would go through the Fritzbox's VPN (WireGuard), with which an iPhone away from home is on the home network.
 - pi-cast stays the brain: rules, playback reactions and the TV screen work without Apple Home; HomeKit is one more way to control the same lights.
 
 ## 9. In pi-cast (sketch, not designed yet)
@@ -139,4 +139,4 @@ Both flatmates have iPhones, so pi-cast shows up in Apple Home as a **HomeKit br
 - Whether the first LSC bulb works locally, and how well it dims and fades.
 - A Fritzbox user for TR-064 presence, or ping only.
 - Whether the flatmate wants their phone counted (it's needed for "away").
-- Whether the flat has a HomePod or Apple TV as a home hub (§8.3).
+- Whether HomeKit lets the flatmate in without a home hub (§8.3); else they use the web app, Siri Shortcuts and NFC.
