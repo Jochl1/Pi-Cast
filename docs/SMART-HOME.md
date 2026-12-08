@@ -87,19 +87,56 @@ pi-cast knows what's playing, so the living room lights follow it. Only when it'
 
 Per-room triggers (hall on when someone walks by, bathroom). The DIY version: an ESP32 with a PIR sensor (AM312 or HC-SR501) on a USB supply, posting to the Pi over Wi-Fi (ESPHome or a few lines of code). Ready-made battery Tuya motion sensors are usually cloud-only, so not those. Start with presence; add sensors where it's worth it.
 
-## 8. In pi-cast (sketch, not designed yet)
+## 8. Chosen extras (2026-12-08)
+
+The user picked these from a list of ideas.
+
+### 8.1 Lights screen on ▶
+
+On the home screen ◀ is radio, ▲ Instagram and ▼ game night; **▶ opens the lights**. Draft, to be designed with renders first:
+- The rooms as tiles, like the radio grid (DESIGN §2): name, a bulb icon in the light's current colour, "an · 60 %" or "aus".
+- Above them a row of scenes: Kino, Gute Nacht, Alles aus (and "Alles an").
+- Arrows move, OK toggles a room or runs a scene. Selecting a room and pressing OK again (or a second level) opens rows for brightness, white/colour and its single lamps, like the settings panel (◀ ▶ change a value).
+- Back returns home. The home screen's key hints get "▶ Licht".
+- Light changes from elsewhere (Siri, NFC, rules) update the screen live.
+
+### 8.2 NFC stickers
+
+iPhones (XS and newer) run a Shortcuts personal automation when they touch an NFC tag, and since iOS 17 it can run without asking. Stickers (NTAG213/215) cost a few cents each. Each one calls pi-cast's API (or an Apple Home scene, §8.3). Ideas:
+- Front door: "Weggehen" (everything off, TV off over CEC) and "Heimkommen".
+- Bed: "Gute Nacht"; tapped in the morning, light on.
+- Coffee table: "Kino".
+- Next to a covered wall switch: toggles that room, which softens the wall-switch problem (§5).
+Both iPhones need the automations; they can be shared as iCloud links.
+
+### 8.3 Apple Home (HomeKit)
+
+Both flatmates have iPhones, so pi-cast shows up in Apple Home as a **HomeKit bridge**, with the library HAP-NodeJS (Node, fits pi-cast's stack; it's what Homebridge is built on). No Homebridge install: pi-cast itself is the bridge.
+
+- **Accessories:** each bulb as a lightbulb (on, brightness, colour, colour temperature), the plug as an outlet. Later: the presence as occupancy sensors, the thermometers as temperature and humidity sensors.
+- **What that gives:** the Home app, Control Center and Siri natively ("Hey Siri, Wohnzimmer aus"), scenes and rooms in the Home app, Home actions in Shortcuts (NFC, §8.2).
+- **Maybe pi-cast itself as a TV accessory** (HomeKit's television service, with inputs such as YouTube, radio stations, game night): Homebridge TV plugins show up in the iPhone's remote in Control Center. Check whether that works without an Apple TV.
+- **Pairing:** the setup code as a QR code on the TV (the lights screen or the settings panel) and in the web app; scanned with the Home app. Pairings are stored in `data/`. HomeKit is found over mDNS (Bonjour) on the LAN.
+- **The flatmate:** invited to the Home in the Home app.
+- **A home hub** (HomePod or Apple TV): without one, control works only at home on the Wi-Fi, and Apple Home automations ("when the last person leaves", times, sensors) and remote access are missing, so presence and rules stay in pi-cast (§3, §4). With a hub, Apple Home could take over presence (location-based, for both people). Whether a hub is needed for inviting the flatmate and for adaptive lighting: check. **Open: does the flat have a HomePod or Apple TV?**
+- pi-cast stays the brain: rules, playback reactions and the TV screen work without Apple Home; HomeKit is one more way to control the same lights.
+
+## 9. In pi-cast (sketch, not designed yet)
 
 - `bin/lights.py`: a long-running worker like `bin/twitch.py`, with tinytuya loaded; JSON lines over stdin/stdout (`status`, `set`, `scan`). CPU cost should be negligible.
 - `src/lights.js`: devices, rooms, scenes, the rules (§4), fades in software if the bulbs have none; listens to `Playback`, `airplay.js`, `radio.js`, the party and CEC standby for §6.
 - `src/presence.js`: Fritzbox TR-064 or ping, plus `POST /api/presence` for the Shortcut.
 - Settings: devices (id, key, IP, room; in `data/`), phones, wake-up times, "lights react to playback".
-- Web app: a lights section (rooms, on/off, brightness, white/colour), presence, wake-up light. Maybe a lights screen on the TV. **Show rendered designs first**, as for every visual change.
-- Siri: Shortcuts calling `/api/lights/...`.
+- Web app: a lights section (rooms, on/off, brightness, white/colour), presence, wake-up light. **Show rendered designs first**, as for every visual change.
+- TV: the lights screen on ▶ (§8.1), a new scene in `scripts/tv-scenes.js`, `check-osd.js`.
+- `src/homekit.js`: the HomeKit bridge (HAP-NodeJS), mapping pi-cast's lights to accessories and back (§8.3).
+- Siri and NFC: Shortcuts calling `/api/lights/...` and `/api/scene/<name>`, or Home actions once HomeKit is there.
 
-## 9. Open points
+## 10. Open points
 
 - Which plug for the fairy lights (LSC or Shelly).
 - Hall or bathroom for the last bulb (recommended: hall).
 - Whether the first LSC bulb works locally, and how well it dims and fades.
 - A Fritzbox user for TR-064 presence, or ping only.
 - Whether the flatmate wants their phone counted (it's needed for "away").
+- Whether the flat has a HomePod or Apple TV as a home hub (§8.3).
